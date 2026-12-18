@@ -3,6 +3,9 @@
 
 A full-stack, machine learning-driven web application built for **Chennai City** with real-time multi-factor clinical scoring and road traffic congestion evaluation.
 
+## Vercel Link
+https://medmatchbharat-ov9x.vercel.app/
+
 ## 🎯 The Core Problem Solved
 Standard navigation applications (e.g. Google Maps) route ambulances and emergency patients strictly to the **nearest** hospital by physical distance. However:
 1. **Limited Beds**: The closest hospital may be operating at 95%+ occupancy.
