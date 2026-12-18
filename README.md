@@ -3,15 +3,6 @@
 
 A full-stack, machine learning-driven web application built for **Chennai City** with real-time multi-factor clinical scoring and road traffic congestion evaluation.
 
----
-
-### Project Credits & Authors
-- **RA2411027010067** – Riyansh Lunia
-- **RA2411027010068** – Snehapriya Roy
-- **RA2411027010069** – Zahra Jeelani
-
----
-
 ## 🎯 The Core Problem Solved
 Standard navigation applications (e.g. Google Maps) route ambulances and emergency patients strictly to the **nearest** hospital by physical distance. However:
 1. **Limited Beds**: The closest hospital may be operating at 95%+ occupancy.
@@ -20,8 +11,6 @@ Standard navigation applications (e.g. Google Maps) route ambulances and emergen
 4. **Traffic Congestion**: Nearby routes through congested city corridors (e.g., Mount Road / Anna Salai / GST Road) can take significantly longer than an alternative hospital with clear arterial access.
 
 **Our Solution**: A unified **Suitability Score (0–100)** powered by **Random Forest** and **XGBoost** algorithms that balances clinical readiness, available resources, route traffic congestion, and emergency wait queues.
-
----
 
 ## 🚦 Traffic Integration & Conditions
 The system integrates live arterial corridor traffic modeling across Chennai:
@@ -33,8 +22,6 @@ The system integrates live arterial corridor traffic modeling across Chennai:
   - **Level 4**: Heavy Peak Congestion (~15 km/h, +8 to +16m delay)
   - **Level 5**: Severe Gridlock / Monsoon Waterlogging (~10 km/h, +14 to +25m delay)
 - **Delay Evaluation**: Calculates free-flow transit vs actual traffic delay and applies direct penalties to emergency scoring.
-
----
 
 ## 🔬 Machine Learning Architecture
 
@@ -59,8 +46,6 @@ The system integrates live arterial corridor traffic modeling across Chennai:
 4. **Analytical Multi-Factor Formula**:
    - Baseline: $\text{Score} = \text{Beds} + \text{Resources} + \text{Doctors} + \text{Emergency Readiness} - \text{Wait Time} - \text{Traffic Delay} - \text{Distance Penalty}$.
 
----
-
 ## 🏥 Covered Chennai Hospitals (15 Premier Facilities)
 1. **Apollo Hospitals**, Greams Road (Thousand Lights)
 2. **Rajiv Gandhi Government General Hospital (RGGGH)**, Park Town / Central
@@ -77,8 +62,6 @@ The system integrates live arterial corridor traffic modeling across Chennai:
 13. **Govt Kilpauk Medical College Hospital**, Kilpauk
 14. **Dr. Rela Institute & Medical Centre**, Chromepet
 15. **Chettinad Super Speciality Hospital**, Kelambakkam / OMR
-
----
 
 ## 💻 Web Application Features
 
@@ -97,8 +80,6 @@ The system integrates live arterial corridor traffic modeling across Chennai:
    - Live Chart.js interactive bar chart comparing Random Forest vs XGBoost feature weights.
 5. **Live Telemetry Shift Simulator**:
    - "Simulate Live Surge" button that updates bed availability, queues, and occupancy in real-time, instantly recalculating and re-ranking hospitals.
-
----
 
 ## 🚀 How to Run the Project
 
