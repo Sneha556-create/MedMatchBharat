@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Hospital Scoring & Recommendation System | Chennai Demo</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+            },
+            emergency: {
+              500: '#ef4444',
+              600: '#dc2626',
+            },
+            accent: {
+              500: '#0ea5e9',
+              600: '#0284c7'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  
+  <!-- FontAwesome & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .pulse-beacon {
+      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .gradient-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f766e 100%);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased">
+
+  <!-- TOP HEADER / PROJECT CREDITS -->
+  <header class="gradient-header text-white shadow-lg border-b border-slate-700 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3.5">
+        <div class="w-11 h-11 rounded-xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center text-teal-300 shadow-inner">
+          <i class="fa-solid fa-hospital-user text-2xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-white">Smart Hospital Scoring & Navigation</h1>
+            <span class="bg-red-500/30 text-red-200 text-xs px-2.5 py-0.5 rounded-full font-semibold border border-red-400/40 animate-pulse">
+              Chennai Live Demo
+            </span>
+          </div>
+          <p class="text-xs text-teal-200/90 font-medium">
+            "Nearest is not always best" &bull; ML-Driven Multi-Factor Emergency Routing & Real-Time Traffic Integration
+          </p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="bg-white border-b border-slate-200 shadow-sm sticky top-[73px] z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center overflow-x-auto">
+      <div class="flex space-x-1 sm:space-x-4 py-2" id="navTabs">
+        <button onclick="switchTab('dispatch')" id="tab-dispatch" class="nav-btn px-3 sm:px-4 py-2 text-sm font-semibold rounded-lg text-teal-700 bg-teal-50 border border-teal-200 flex items-center gap-2 transition">
+          <i class="fa-solid fa-map-location-dot"></i>
+          <span>Live Dispatch & Map</span>
+        </button>
+        <button onclick="switchTab('comparison')" id="tab-comparison" class="nav-btn px-3 sm:px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-2 transition">
+          <i class="fa-solid fa-scale-balanced"></i>
+          <span>Nearest vs Best Analysis</span>
+        </button>
+        <button onclick="switchTab('sample')" id="tab-sample" class="nav-btn px-3 sm:px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-2 transition">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Sample Data Demo</span>
+        </button>
+        <button onclick="switchTab('models')" id="tab-models" class="nav-btn px-3 sm:px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-2 transition">
+          <i class="fa-solid fa-brain"></i>
+          <span>Random Forest vs XGBoost</span>
+        </button>
+        <button onclick="switchTab('hospitals')" id="tab-hospitals" class="nav-btn px-3 sm:px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-2 transition">
+          <i class="fa-solid fa-list-ol"></i>
+          <span>Hospital Leaderboard</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 py-2">
+        <button onclick="simulateLiveSpike()" id="spikeBtn" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-bolt"></i>
+          <span class="hidden sm:inline">Simulate Live Surge</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: LIVE DISPATCH & MAP (MAIN WORKFLOW) -->
+    <!-- ========================================== -->
+    <section id="panel-dispatch" class="tab-panel space-y-6">
+      
+      <!-- CONTROLS & PATIENT PROFILE BAR -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          
+          <!-- 1. Patient Location in Chennai -->
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+              <i class="fa-solid fa-location-crosshairs text-red-500 mr-1"></i> Patient / Incident Location
+            </label>
+            <select id="landmarkSelect" onchange="onLandmarkChange()" class="w-full text-sm border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition font-medium">
+              <!-- Dynamically populated -->
+            </select>
+            <p class="text-[11px] text-slate-400 mt-1">Or click anywhere on the Chennai map directly</p>
+          </div>
+
+          <!-- 2. Patient Condition -->
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+              <i class="fa-solid fa-heart-pulse text-rose-500 mr-1"></i> Patient Severity Mode
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="setPatientType('critical')" id="btn-patient-critical" class="severity-btn py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition bg-rose-600 text-white border-rose-600 shadow-sm">
+                <i class="fa-solid fa-truck-medical text-sm"></i>
+                <span>Critical / ICU</span>
+              </button>
+              <button type="button" onclick="setPatientType('general')" id="btn-patient-general" class="severity-btn py-2 px-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+                <i class="fa-solid fa-user-doctor text-sm text-teal-600"></i>
+                <span>General / OPD</span>
+              </button>
+            </div>
+            <p id="patient-mode-hint" class="text-[11px] text-rose-600 mt-1 font-medium">Critical: Prioritizes ICU beds, trauma, and low emergency wait.</p>
+          </div>
+
+          <!-- 3. Machine Learning Algorithm Selector -->
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+              <i class="fa-solid fa-diagram-project text-teal-600 mr-1"></i> ML Scoring Algorithm
+            </label>
+            <select id="algorithmSelect" onchange="triggerEvaluation()" class="w-full text-sm border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 font-semibold text-slate-800">
+              <option value="xgboost" selected>XGBoost Regressor (Gradient Boosted - R²: 0.968)</option>
+              <option value="random_forest">Random Forest Regressor (Bagging Trees - R²: 0.906)</option>
+              <option value="random_boost">Ensemble (Random Boost - Blended Model)</option>
+              <option value="weighted">Multi-Factor Analytical Formula</option>
+            </select>
+            <p class="text-[11px] text-slate-400 mt-1">Multi-tree bagging vs gradient boosting</p>
+          </div>
+
+          <!-- 4. Chennai Traffic State -->
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+              <i class="fa-solid fa-traffic-light text-amber-500 mr-1"></i> Chennai Traffic Condition
+            </label>
+            <select id="trafficSelect" onchange="triggerEvaluation()" class="w-full text-sm border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 font-semibold text-slate-800">
+              <option value="normal" selected>Normal Daytime Flow (~25-30 km/h)</option>
+              <option value="low">Low Traffic / Late Night (~36 km/h)</option>
+              <option value="peak">Peak Hour Rush (Anna Salai / GST Gridlock)</option>
+              <option value="rain">Monsoon Rains / Waterlogged Corridors (~10 km/h)</option>
+            </select>
+            <p class="text-[11px] text-slate-400 mt-1">Directly impacts transit ETA and traffic penalty</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- MAP + LIVE RECOMMENDATION DUAL VIEW -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- LEAFLET MAP (LEFT 7 COLS) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative">
+          <div class="p-3.5 bg-slate-100/90 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-map text-teal-600"></i>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Interactive Chennai City Hospital Map</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px]">
+              <span class="inline-flex items-center gap-1 font-medium text-slate-600">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Recommended
+              </span>
+              <span class="inline-flex items-center gap-1 font-medium text-slate-600">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span> Hospital
+              </span>
+              <span class="inline-flex items-center gap-1 font-medium text-slate-600">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span> Patient
+              </span>
+            </div>
+          </div>
+
+          <!-- MAP CANVAS -->
+          <div id="map" class="w-full h-[480px] z-10"></div>
+          
+          <!-- MAP FLOATING FOOTER INFO (TRAFFIC AWARE) -->
+          <div class="p-3 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-route text-teal-600"></i>
+              <span>Active Route: <strong id="route-info-text" class="text-slate-800">Calculating...</strong></span>
+            </div>
+            <div id="route-traffic-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-car-side"></i>
+              <span id="route-traffic-label">Traffic: Calculating...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECOMMENDATION & COMPARISON HIGHLIGHT (RIGHT 5 COLS) -->
+        <div class="lg:col-span-5 space-y-4">
+          
+          <!-- TOP RECOMMENDED HOSPITAL CARD -->
+          <div id="recommended-card" class="bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-900 text-white rounded-2xl shadow-md p-5 border border-teal-500/30 relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl"></div>
+            
+            <div class="flex items-start justify-between gap-3 mb-3 relative z-10">
+              <div class="flex items-center gap-2">
+                <span class="bg-emerald-500 text-slate-950 font-black text-xs px-2.5 py-1 rounded-full uppercase tracking-wider shadow">
+                  #1 Recommended Hospital
+                </span>
+                <span id="badge-model-tag" class="text-[11px] bg-white/10 px-2 py-0.5 rounded text-teal-200 border border-white/10">
+                  XGBoost Score
+                </span>
+              </div>
+              <div class="text-right">
+                <div class="text-3xl font-black text-emerald-400" id="rec-score">--</div>
+                <div class="text-[10px] text-slate-300 uppercase tracking-widest">Suitability / 100</div>
+              </div>
+            </div>
+
+            <h3 id="rec-name" class="text-lg font-bold text-white mb-1 leading-snug">Apollo Hospitals, Greams Road</h3>
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <p id="rec-locality" class="text-xs text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-location-dot text-teal-400"></i> Thousand Lights, Greams Road
+              </p>
+              <span id="rec-corridor-tag" class="text-[10px] bg-teal-500/20 text-teal-200 border border-teal-400/30 px-2 py-0.5 rounded-md font-medium">
+                Corridor: Anna Salai
+              </span>
+            </div>
+
+            <!-- STATS PILLS (INCLUDING TRAFFIC CONDITIONS) -->
+            <div class="grid grid-cols-4 gap-2 py-3 border-y border-white/10 my-3 text-center">
+              <div class="bg-white/5 rounded-xl p-2">
+                <div class="text-[10px] text-slate-400">Distance</div>
+                <div id="rec-dist" class="text-xs font-bold text-white mt-0.5">-- km</div>
+              </div>
+              <div class="bg-white/5 rounded-xl p-2">
+                <div class="text-[10px] text-slate-400">Traffic ETA</div>
+                <div id="rec-eta" class="text-xs font-bold text-emerald-300 mt-0.5">-- min</div>
+              </div>
+              <div class="bg-white/5 rounded-xl p-2">
+                <div class="text-[10px] text-slate-400">Traffic Delay</div>
+                <div id="rec-traffic-delay" class="text-xs font-bold text-amber-300 mt-0.5">+-- min</div>
+              </div>
+              <div class="bg-white/5 rounded-xl p-2">
+                <div class="text-[10px] text-slate-400">ICU Avail.</div>
+                <div id="rec-icu" class="text-xs font-bold text-teal-200 mt-0.5">--</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs text-slate-300 mb-4">
+              <div><strong class="text-white">Waiting Time:</strong> <span id="rec-wait">--</span> min</div>
+              <div><strong class="text-white">Beds Available:</strong> <span id="rec-beds">--</span></div>
+              <div><strong class="text-white">Emergency Readiness:</strong> <span id="rec-readiness">--</span>%</div>
+              <div><strong class="text-white">Route Congestion:</strong> <span id="rec-traffic-status" class="text-amber-300 font-semibold">Medium (3/5)</span></div>
+            </div>
+
+            <div class="bg-emerald-950/60 border border-emerald-500/30 rounded-xl p-3 text-xs leading-relaxed text-emerald-100 flex items-start gap-2.5">
+              <i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5"></i>
+              <div id="rec-summary-text">
+                Calculating multi-factor suitability based on bed availability, ICU resources, route congestion, and traffic delay...
+              </div>
+            </div>
+          </div>
+
+          <!-- "NEAREST IS NOT ALWAYS BEST" CALLOUT WIDGET -->
+          <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <div class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold">!</div>
+                <h4 class="text-xs font-extrabold text-amber-900 uppercase tracking-wider">
+                  The Core Thesis: Nearest &ne; Best
+                </h4>
+              </div>
+              <span id="contrast-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">
+                Contrast Active
+              </span>
+            </div>
+
+            <div class="text-xs text-amber-950/80 leading-relaxed space-y-1.5" id="contrast-details">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- TOP 3 HOSPITALS QUICK PREVIEW -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <h4 class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2.5 flex items-center justify-between">
+              <span>Top 3 Ranked Hospitals</span>
+              <button onclick="switchTab('hospitals')" class="text-teal-600 hover:text-teal-700 text-xs font-semibold">View All 15 &rarr;</button>
+            </h4>
+            <div id="top3-list" class="space-y-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TAB 2: NEAREST VS BEST COMPARISON (DEEP DIVE)  -->
+    <!-- ============================================== -->
+    <section id="panel-comparison" class="tab-panel hidden space-y-6">
+      
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div class="max-w-3xl mb-6">
+          <span class="text-xs font-bold text-teal-600 uppercase tracking-wider">The Emergency Routing Dilemma</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Why Nearest Is Not Always Best</h2>
+          <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+            Standard navigation applications optimize purely for distance or travel time.
+            However, arriving slightly faster at a hospital suffering from heavy road congestion, zero ICU beds, or a 55-minute waiting queue delays lifesaving medical treatment.
+          </p>
+        </div>
+
+        <!-- SIDE BY SIDE COMPARISON CARDS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          
+          <!-- Nearest Hospital Card -->
+          <div class="border-2 border-slate-200 rounded-2xl p-5 bg-slate-50/70 relative">
+            <div class="flex items-center justify-between mb-3">
+              <span class="bg-slate-200 text-slate-700 text-xs px-2.5 py-1 rounded-full font-bold uppercase">
+                Geographically Nearest
+              </span>
+              <span id="comp-nearest-rank" class="text-xs font-bold text-slate-500">Rank #--</span>
+            </div>
+            <h3 id="comp-nearest-name" class="text-lg font-bold text-slate-800 mb-1">--</h3>
+            <p id="comp-nearest-loc" class="text-xs text-slate-500 mb-4">Chennai</p>
+
+            <div class="space-y-3 text-xs">
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-200">
+                <span class="text-slate-600">Physical Distance:</span>
+                <span id="comp-nearest-dist" class="font-bold text-slate-900">-- km</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-200">
+                <span class="text-slate-600">Travel Time (with Traffic):</span>
+                <span id="comp-nearest-time" class="font-bold text-slate-900">-- mins</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-200">
+                <span class="text-slate-600">Traffic Congestion Delay:</span>
+                <span id="comp-nearest-traffic-delay" class="font-bold text-rose-600">+-- mins</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-200">
+                <span class="text-slate-600">Route Corridor & Traffic:</span>
+                <span id="comp-nearest-traffic-status" class="font-bold text-amber-700">--</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-200">
+                <span class="text-slate-600">Expected Emergency Wait:</span>
+                <span id="comp-nearest-wait" class="font-bold text-rose-600">-- mins</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-200">
+                <span class="text-slate-600">Available ICU Beds:</span>
+                <span id="comp-nearest-icu" class="font-bold text-slate-900">--</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-200">
+                <span class="text-slate-600">General Beds Available:</span>
+                <span id="comp-nearest-beds" class="font-bold text-slate-900">--</span>
+              </div>
+              <div class="flex justify-between items-center py-2">
+                <span class="font-bold text-slate-700 text-sm">ML Suitability Score:</span>
+                <span id="comp-nearest-score" class="font-black text-lg text-slate-700">-- / 100</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ML Recommended Hospital Card -->
+          <div class="border-2 border-emerald-500 rounded-2xl p-5 bg-emerald-50/40 relative shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="bg-emerald-600 text-white text-xs px-2.5 py-1 rounded-full font-bold uppercase shadow-sm">
+                ML-Recommended Choice
+              </span>
+              <span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Rank #1 Best</span>
+            </div>
+            <h3 id="comp-rec-name" class="text-lg font-bold text-emerald-950 mb-1">--</h3>
+            <p id="comp-rec-loc" class="text-xs text-emerald-800/80 mb-4">Chennai</p>
+
+            <div class="space-y-3 text-xs">
+              <div class="flex justify-between items-center py-1.5 border-b border-emerald-200">
+                <span class="text-emerald-900">Physical Distance:</span>
+                <span id="comp-rec-dist" class="font-bold text-emerald-950">-- km</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-emerald-200">
+                <span class="text-emerald-900">Travel Time (with Traffic):</span>
+                <span id="comp-rec-time" class="font-bold text-emerald-950">-- mins</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-emerald-200">
+                <span class="text-emerald-900">Traffic Congestion Delay:</span>
+                <span id="comp-rec-traffic-delay" class="font-bold text-emerald-700">+-- mins</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-emerald-200">
+                <span class="text-emerald-900">Route Corridor & Traffic:</span>
+                <span id="comp-rec-traffic-status" class="font-bold text-emerald-800">--</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-emerald-200">
+                <span class="text-emerald-900">Expected Emergency Wait:</span>
+                <span id="comp-rec-wait" class="font-bold text-emerald-700">-- mins</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-emerald-200">
+                <span class="text-emerald-900">Available ICU Beds:</span>
+                <span id="comp-rec-icu" class="font-bold text-emerald-700">--</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-emerald-200">
+                <span class="text-emerald-900">General Beds Available:</span>
+                <span id="comp-rec-beds" class="font-bold text-emerald-950">--</span>
+              </div>
+              <div class="flex justify-between items-center py-2">
+                <span class="font-bold text-emerald-900 text-sm">ML Suitability Score:</span>
+                <span id="comp-rec-score" class="font-black text-xl text-emerald-600">-- / 100</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- EXPLANATION BANNER -->
+        <div class="mt-6 p-4 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 text-sm leading-relaxed flex items-start gap-3">
+          <i class="fa-solid fa-lightbulb text-teal-600 text-lg mt-0.5"></i>
+          <div>
+            <h5 class="font-bold text-teal-950 mb-0.5">Automated Clinical Decision Justification:</h5>
+            <p id="comp-explanation-text">Loading evaluation data...</p>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TAB 3: SAMPLE DATA DEMO                        -->
+    <!-- ============================================== -->
+    <section id="panel-sample" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 mb-6">
+          <div>
+            <span class="bg-amber-100 text-amber-800 text-xs px-2.5 py-1 rounded-full font-bold">
+              Standard Evaluation Benchmark
+            </span>
+            <h2 class="text-2xl font-bold text-slate-900 mt-2">Sample Hospital Scoring Comparison</h2>
+            <p class="text-sm text-slate-500">
+              Interactive demonstration of the multi-factor hospital suitability benchmark.
+            </p>
+          </div>
+          <button onclick="loadSampleDemo()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-rotate-right"></i> Refresh Sample Data
+          </button>
+        </div>
+
+        <!-- SAMPLE DATA TABLE -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse border border-slate-200 rounded-xl overflow-hidden">
+            <thead class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider font-bold">
+              <tr>
+                <th class="p-3.5 border-b border-slate-200">Evaluation Parameter</th>
+                <th class="p-3.5 border-b border-slate-200 bg-slate-50">Hospital A</th>
+                <th class="p-3.5 border-b border-slate-200 bg-slate-50">Hospital B (Closest)</th>
+                <th class="p-3.5 border-b border-slate-200 bg-emerald-50 text-emerald-900 border-l-2 border-r-2 border-emerald-400">
+                  Hospital C (Recommended)
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700" id="sample-table-body">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- SAMPLE DATA VERDICT BANNER -->
+        <div class="mt-6 p-4 rounded-xl bg-emerald-50 border-2 border-emerald-400/60 text-emerald-950 flex items-start gap-3">
+          <i class="fa-solid fa-trophy text-emerald-600 text-xl mt-0.5"></i>
+          <div>
+            <h4 class="font-extrabold text-emerald-900 text-sm">Conclusion from Benchmark Evaluation:</h4>
+            <p class="text-xs leading-relaxed mt-1 text-emerald-800 font-medium">
+              "Recommended: Hospital C (85/100). Hospital B is closest (18 min), but Hospital C has the best mix of resources, ICU, beds, and traffic access."
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TAB 4: ML INSIGHTS (RANDOM FOREST VS XGBOOST)  -->
+    <!-- ============================================== -->
+    <section id="panel-models" class="tab-panel hidden space-y-6">
+      
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div class="max-w-3xl mb-6">
+          <span class="text-xs font-bold text-teal-600 uppercase tracking-wider">Machine Learning Engine</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Random Forest vs XGBoost Algorithms</h2>
+          <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+            Random Forest builds parallel decision trees on random samples to capture non-linear multi-factor dependencies, while XGBoost builds sequential trees correcting residual errors to maximize recommendation precision.
+          </p>
+        </div>
+
+        <!-- METRIC COMPARISON CARDS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          
+          <!-- Random Forest Metrics Card -->
+          <div class="border border-slate-200 rounded-2xl p-5 bg-gradient-to-br from-slate-50 to-emerald-50/20 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-tree text-emerald-600 text-xl"></i>
+                <h3 class="font-bold text-slate-900 text-base">Random Forest Regressor</h3>
+              </div>
+              <span class="text-xs font-semibold px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded">Bagging Ensemble</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center mb-4">
+              <div class="bg-white rounded-xl p-3 border border-slate-200">
+                <div class="text-[11px] text-slate-500 uppercase font-bold">R² Score</div>
+                <div id="rf-r2" class="text-lg font-black text-slate-800 mt-0.5">0.9064</div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-slate-200">
+                <div class="text-[11px] text-slate-500 uppercase font-bold">MAE</div>
+                <div id="rf-mae" class="text-lg font-black text-slate-800 mt-0.5">3.82</div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-slate-200">
+                <div class="text-[11px] text-slate-500 uppercase font-bold">RMSE</div>
+                <div id="rf-rmse" class="text-lg font-black text-slate-800 mt-0.5">4.83</div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              <strong>Why Random Forest:</strong> Handles 10+ hospital & traffic features simultaneously, captures complex patient-condition interactions, robust against sensor/telemetry noise.
+            </p>
+          </div>
+
+          <!-- XGBoost Metrics Card -->
+          <div class="border border-teal-200 rounded-2xl p-5 bg-gradient-to-br from-teal-50/30 to-slate-50 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-bolt-lightning text-teal-600 text-xl"></i>
+                <h3 class="font-bold text-slate-900 text-base">XGBoost Regressor</h3>
+              </div>
+              <span class="text-xs font-semibold px-2 py-0.5 bg-teal-100 text-teal-800 rounded">Gradient Boosting</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center mb-4">
+              <div class="bg-white rounded-xl p-3 border border-teal-200">
+                <div class="text-[11px] text-teal-700 uppercase font-bold">R² Score</div>
+                <div id="xgb-r2" class="text-lg font-black text-teal-700 mt-0.5">0.9681</div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-teal-200">
+                <div class="text-[11px] text-teal-700 uppercase font-bold">MAE</div>
+                <div id="xgb-mae" class="text-lg font-black text-teal-700 mt-0.5">2.21</div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-teal-200">
+                <div class="text-[11px] text-teal-700 uppercase font-bold">RMSE</div>
+                <div id="xgb-rmse" class="text-lg font-black text-teal-700 mt-0.5">2.82</div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              <strong>Why XGBoost:</strong> Builds trees iteratively correcting previous mis-rankings. Delivers higher scoring accuracy, lower error bounds, and sharper discrimination between closely rated hospitals.
+            </p>
+          </div>
+
+        </div>
+
+        <!-- FEATURE IMPORTANCE CHART -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bold text-slate-800 text-sm">Feature Importance Comparison (Random Forest vs XGBoost)</h4>
+            <span class="text-xs text-slate-400">Trained on 4,000 Chennai medical evaluation records</span>
+          </div>
+          <div class="h-80 w-full">
+            <canvas id="featureImportanceChart"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TAB 5: ALL CHENNAI HOSPITALS LEADERBOARD       -->
+    <!-- ============================================== -->
+    <section id="panel-hospitals" class="tab-panel hidden space-y-6">
+      
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Chennai Hospital Evaluation Leaderboard</h2>
+            <p class="text-sm text-slate-500">Live multi-factor ranking with traffic condition monitoring across all 15 covered Chennai hospitals</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="text" id="hospitalSearch" onkeyup="filterHospitalsTable()" placeholder="Search hospital, locality, or corridor..." class="text-xs border border-slate-300 rounded-xl px-3 py-2 w-64 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse border border-slate-200 rounded-xl overflow-hidden" id="full-hospitals-table">
+            <thead class="bg-slate-100 text-slate-700 uppercase tracking-wider font-bold">
+              <tr>
+                <th class="p-3 border-b">Rank</th>
+                <th class="p-3 border-b">Hospital Name</th>
+                <th class="p-3 border-b">Locality & Corridor</th>
+                <th class="p-3 border-b">Distance</th>
+                <th class="p-3 border-b">Traffic ETA</th>
+                <th class="p-3 border-b">Traffic Delay</th>
+                <th class="p-3 border-b">Traffic Level</th>
+                <th class="p-3 border-b">Beds Avail.</th>
+                <th class="p-3 border-b">ICU Avail.</th>
+                <th class="p-3 border-b">Wait Time</th>
+                <th class="p-3 border-b text-right font-black text-teal-800">Suitability</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200" id="hospitals-table-body">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-6 border-t border-slate-800 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between items-center gap-4">
+      <div>
+        <p class="font-bold text-slate-200">ML-Based Hospital Evaluation & Navigation System (Chennai Demo)</p>
+        <p class="text-slate-500 text-[11px] mt-0.5">Implemented with multi-factor clinical scoring and real-time corridor traffic evaluation.</p>
+      </div>
+      <div class="text-right text-[11px] text-slate-400">
+        <p>Built with <span class="text-teal-400 font-semibold">Random Forest & XGBoost</span></p>
+        <p>RA2411027010067 &bull; RA2411027010068 &bull; RA2411027010069</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Frontend Logic -->
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

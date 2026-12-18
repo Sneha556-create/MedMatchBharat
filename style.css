@@ -1,0 +1,19 @@
+/* Custom Medical System Styles */
+.custom-hosp-pin {
+  transition: transform 0.2s ease;
+}
+.custom-hosp-pin:hover {
+  transform: scale(1.15);
+  z-index: 1000 !important;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  padding: 4px;
+}
+
+.leaflet-popup-content {
+  margin: 8px 12px;
+  line-height: 1.4;
+}

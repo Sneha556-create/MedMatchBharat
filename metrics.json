@@ -1,0 +1,50 @@
+{
+  "random_forest": {
+    "name": "Random Forest Regressor",
+    "r2_score": 0.9064,
+    "mae": 3.821,
+    "rmse": 4.832,
+    "feature_importance": {
+      "bed_availability_pct": 0.1198,
+      "icu_availability_pct": 0.296,
+      "resource_score": 0.0631,
+      "doctor_availability_idx": 0.0771,
+      "emergency_readiness": 0.0428,
+      "waiting_time_mins": 0.078,
+      "occupancy_rate": 0.1128,
+      "traffic_congestion_level": 0.0641,
+      "distance_km": 0.0559,
+      "is_critical_patient": 0.0906
+    }
+  },
+  "xgboost": {
+    "name": "XGBoost Regressor",
+    "r2_score": 0.9681,
+    "mae": 2.21,
+    "rmse": 2.819,
+    "feature_importance": {
+      "bed_availability_pct": 0.1005,
+      "icu_availability_pct": 0.1859,
+      "resource_score": 0.0595,
+      "doctor_availability_idx": 0.07,
+      "emergency_readiness": 0.0423,
+      "waiting_time_mins": 0.0738,
+      "occupancy_rate": 0.1268,
+      "traffic_congestion_level": 0.1492,
+      "distance_km": 0.0586,
+      "is_critical_patient": 0.1335
+    }
+  },
+  "feature_columns": [
+    "bed_availability_pct",
+    "icu_availability_pct",
+    "resource_score",
+    "doctor_availability_idx",
+    "emergency_readiness",
+    "waiting_time_mins",
+    "occupancy_rate",
+    "traffic_congestion_level",
+    "distance_km",
+    "is_critical_patient"
+  ]
+}
